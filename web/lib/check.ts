@@ -1,5 +1,6 @@
 // Client for POST /api/check (api.md section 3).
 
+import { authHeader } from "./supabase";
 import type { ApiError, CheckRequest, CheckResponse, Mark } from "./types";
 
 export const CHECK_URL = "/api/check";
@@ -24,7 +25,8 @@ export async function submitCheck(req: CheckRequest, fetcher: typeof fetch = fet
   try {
     res = await fetcher(CHECK_URL, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // A signed-in player sends their token, or the server cannot save the find (api.md section 1).
+      headers: { "content-type": "application/json", ...(await authHeader().catch(() => ({}))) },
       credentials: "same-origin",
       body: JSON.stringify(req),
     });
